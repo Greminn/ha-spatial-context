@@ -2,6 +2,15 @@
 
 Notes for each release are also on the [releases page](https://github.com/Greminn/ha-spatial-context/releases). This file starts at 1.0.0 and summarises the beta releases before it.
 
+## Unreleased
+
+### Added
+- `solid_brick` wall material (Solid fired brick, plastered) for 1930s solid-brick houses, mirrored in the backend export and the panel material catalog.
+- Wi-Fi mesh RSSI fallback that reads OpenWrt STA sensors by client MAC, so per-client signal strength is shown even when the sensor lives on the router device rather than the client device.
+
+### Changed
+- Wall polylines now use square line caps and miter joins, so wall segments meet cleanly at corners without notches.
+
 ## 1.0.0
 
 The first stable release.

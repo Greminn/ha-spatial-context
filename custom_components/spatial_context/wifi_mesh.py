@@ -93,6 +93,47 @@ def _build_signal_strength_by_device(hass: HomeAssistant, entity_registry: er.En
     return signal_by_device
 
 
+def _build_signal_strength_by_mac(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> dict[str, float]:
+    """MAC -> dBm, from OpenWrt STA sensors that carry a `mac_address`.
+
+    OpenWrt exposes per-client RSSI as sensors on the *router* device, not
+    the client device, so `_build_signal_strength_by_device` (which is
+    same-device only) misses them. These sensors carry the client's MAC in
+    their `mac_address` attribute, which lets us join them to the client
+    device via its `connections` MAC. Average/noise variants are skipped.
+    """
+    signal_by_mac: dict[str, float] = {}
+    for entry in entity_registry.entities.values():
+        if entry.disabled_by is not None:
+            continue
+        if entry.domain != "sensor":
+            continue
+        state = hass.states.get(entry.entity_id)
+        if state is None:
+            continue
+        if state.attributes.get("device_class") != "signal_strength":
+            continue
+        mac = state.attributes.get("mac_address")
+        if not mac:
+            continue
+        # Skip average/noise variants that carry a mac_address but are not
+        # a real per-client reading.
+        lowered = entry.entity_id.lower()
+        if "average" in lowered or "noise" in lowered:
+            continue
+        try:
+            value = float(state.state)
+        except (ValueError, TypeError):
+            continue
+        # RSSI is a negative dBm value.
+        if value >= 0:
+            continue
+        signal_by_mac[dr.format_mac(mac)] = value
+    return signal_by_mac
+
+
 def async_get_wifi_mesh(hass: HomeAssistant) -> dict[str, Any]:
     """Return {"links": [{"source_device_id", "target_device_id", "rssi_dbm"}]}.
 
@@ -113,6 +154,7 @@ def async_get_wifi_mesh(hass: HomeAssistant) -> dict[str, Any]:
     entity_registry = er.async_get(hass)
     device_registry = dr.async_get(hass)
     signal_by_device = _build_signal_strength_by_device(hass, entity_registry)
+    signal_by_mac = _build_signal_strength_by_mac(hass, entity_registry)
     mac_to_device_ids = _build_mac_to_device_ids(device_registry)
 
     links: list[dict[str, Any]] = []
@@ -144,11 +186,14 @@ def async_get_wifi_mesh(hass: HomeAssistant) -> dict[str, Any]:
 
         for client_device_id in client_device_ids:
             for ap_device_id in ap_device_ids:
+                rssi_dbm = signal_by_device.get(client_device_id)
+                if rssi_dbm is None:
+                    rssi_dbm = signal_by_mac.get(dr.format_mac(client_mac))
                 links.append(
                     {
                         "source_device_id": client_device_id,
                         "target_device_id": ap_device_id,
-                        "rssi_dbm": signal_by_device.get(client_device_id),
+                        "rssi_dbm": rssi_dbm,
                     }
                 )
 
