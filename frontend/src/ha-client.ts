@@ -125,6 +125,9 @@ export class HaClient {
       type: "spatial_context/save_settings",
       unit_system: settings.unit_system,
       zigbee_timeout_seconds: settings.zigbee_timeout_seconds,
+      ...(settings.zigbee_base_topics !== undefined
+        ? { zigbee_base_topics: settings.zigbee_base_topics }
+        : {}),
       floor_order: settings.floor_order,
       zigbee_coordinator_device_id: settings.zigbee_coordinator_device_id,
       thread_border_router_device_id: settings.thread_border_router_device_id,
@@ -396,6 +399,7 @@ export function emptySettings(): Settings {
   return {
     unit_system: "metric",
     zigbee_timeout_seconds: 180,
+    zigbee_base_topics: ["zigbee2mqtt"],
     floor_order: "top_down",
     zigbee_coordinator_device_id: null,
     thread_border_router_device_id: null,

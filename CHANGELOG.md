@@ -23,6 +23,9 @@ Notes for each release are also on the [releases page](https://github.com/Gremin
 - A warning triangle on a Zigbee link that reads much weaker than the walls between its two devices predict. Hover it for the expected and measured signal. It needs the floor's scale set. A **Flag weak links** setting chooses how big the gap must be (25 dB by default, 0 turns it off) (#29).
 - A device's card lists its links to devices that are not placed on any floor, marked "not placed on the plan" (#63).
 - A selected Zigbee link's card says when the link reads weaker than the walls predict, with the expected and measured signal (#29).
+- **Several Zigbee2MQTT instances.** A new **Zigbee2MQTT base topics** setting takes one base topic per instance (for example `zigbee2mqtt, zigbee2mqtt_keller`). Each is scanned at the same time and the results are merged into one mesh, and one that fails does not stop the others (#82, thanks Ha-dschi and cb2206).
+- A **Solid fired brick (plastered)** wall material for solid-brick houses (#83, thanks ziat007).
+- Wi-Fi signal strength from OpenWrt, where the per-client sensor lives on the router and carries the client's MAC address (#83, thanks ziat007).
 
 ### Changed
 - Spatial Context needs Home Assistant 2026.10 or newer, and the listed minimum now says so.
@@ -31,6 +34,8 @@ Notes for each release are also on the [releases page](https://github.com/Gremin
 - The Settings page is titled **Spatial Context Settings**, and its back arrow says **Back to Spatial Context**.
 - Picking **Zigbee mesh** on the Connectivity Map loads the mesh straight away instead of waiting for you to press Load. A cached map still shows first (#60).
 - The notice about an older panel has a **Reload** button that fetches the current panel, and the notice to restart Home Assistant only appears when the integration's own code changed, not for an update that only changes the panel (#73, thanks cb2206).
+- Wall lines now have square ends and mitred corners, so segments meet cleanly (#83, thanks ziat007).
+- The Zigbee coordinator choice now reads "Default (coordinator / bridge)", which fits ZHA homes too (#80).
 
 ### Fixed
 - Where two rooms overlap, clicking selects the room drawn on top, so the top room can be selected and deleted without removing the one under it.
@@ -48,6 +53,9 @@ Notes for each release are also on the [releases page](https://github.com/Gremin
 - A device in a room that has since been deleted is now listed as unassigned in `get_map` and Export JSON, instead of missing (#66, thanks cb2206).
 - A save with malformed or non-finite points, or a bad scale, is refused, and a malformed point already stored no longer breaks the floor (#68, thanks cb2206).
 - A Zigbee device that has moved to a different parent is no longer drawn as still linked to the old one, for ZHA and Zigbee2MQTT (#69, thanks cb2206).
+- **Trace room** inside a room you had drawn by hand around the same space selects that room instead of adding a duplicate (#46).
+- Links from one device to several devices on another floor no longer let a weak link hide the strong ones: the strongest is drawn on top (#81).
+- German: the settings text uses "Sie" throughout (#80).
 
 ## 1.0.0
 

@@ -321,6 +321,9 @@ def _empty_settings() -> dict[str, Any]:
         # devices) can need more headroom. User-configurable since only the
         # user knows their own mesh size.
         "zigbee_timeout_seconds": 180,
+        # Zigbee2MQTT base topics to scan, one per instance (#82). Several
+        # instances are scanned side by side and merged into one mesh.
+        "zigbee_base_topics": ["zigbee2mqtt"],
         # Floor tab display order: "top_down" (highest level first, matching
         # HA's own Areas page) or "ground_up" (#30). Display only — `level`
         # itself is never touched, so the rest of HA reads it normally.

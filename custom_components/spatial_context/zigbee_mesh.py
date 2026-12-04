@@ -27,8 +27,7 @@ from .storage import async_get_settings
 
 _LOGGER = logging.getLogger(__name__)
 
-_REQUEST_TOPIC = "zigbee2mqtt/bridge/request/networkmap"
-_RESPONSE_TOPIC = "zigbee2mqtt/bridge/response/networkmap"
+DEFAULT_BASE_TOPIC = "zigbee2mqtt"
 _CACHE_KEY = "zigbee_mesh_cache"
 
 
@@ -92,7 +91,73 @@ async def async_get_network_map(
     # hence it's user-configurable (Settings) rather than a fixed constant.
     settings = await async_get_settings(hass)
     timeout = settings["zigbee_timeout_seconds"]
+    topics = _clean_base_topics(settings.get("zigbee_base_topics"))
 
+    # One scan per Zigbee2MQTT instance (base topic), run side by side so a
+    # slow mesh does not eat the other's timeout (#82). One instance failing
+    # only fails the whole call when none of them answered.
+    results = await asyncio.gather(
+        *(_fetch_instance(hass, topic, timeout) for topic in topics),
+        return_exceptions=True,
+    )
+    good = [r for r in results if not isinstance(r, BaseException)]
+    if not good:
+        first = results[0]
+        raise first if isinstance(first, BaseException) else RuntimeError("no scan")
+    for topic, result in zip(topics, results):
+        if isinstance(result, BaseException):
+            _LOGGER.warning(
+                "Zigbee2MQTT scan of %r failed: %s", topic, result or type(result)
+            )
+
+    ieee_to_device_id = _build_ieee_to_device_id_map(hass)
+    seen: set[str] = set()
+    out_nodes: list[dict[str, Any]] = []
+    raw_links: list[dict[str, Any]] = []
+    for nodes, links in good:
+        for node in nodes:
+            if node["ieeeAddr"] in seen:
+                continue
+            seen.add(node["ieeeAddr"])
+            out_nodes.append(
+                {
+                    "ieee": node["ieeeAddr"],
+                    "friendly_name": node.get("friendlyName", node["ieeeAddr"]),
+                    "device_id": ieee_to_device_id.get(node["ieeeAddr"]),
+                    "type": node.get("type"),
+                }
+            )
+        raw_links.extend(links)
+
+    out_links = [
+        {
+            **link,
+            "source_device_id": ieee_to_device_id.get(link["source_ieee"]),
+            "target_device_id": ieee_to_device_id.get(link["target_ieee"]),
+        }
+        for link in _merge_links(raw_links)
+    ]
+
+    cache.mesh = {"nodes": out_nodes, "links": out_links}
+    cache.fetched_at = time.time()
+    return {**cache.mesh, "fetched_at": cache.fetched_at}
+
+
+def _clean_base_topics(raw: Any) -> list[str]:
+    """The configured Zigbee2MQTT base topics: trimmed, de-duplicated, with
+    the stock `zigbee2mqtt` when none are set."""
+    topics: list[str] = []
+    for topic in raw or []:
+        topic = str(topic).strip().strip("/")
+        if topic and topic not in topics:
+            topics.append(topic)
+    return topics or [DEFAULT_BASE_TOPIC]
+
+
+async def _fetch_instance(
+    hass: HomeAssistant, base_topic: str, timeout: float
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """One instance's raw networkmap: (nodes, links)."""
     loop = asyncio.get_running_loop()
     response: asyncio.Future[dict[str, Any]] = loop.create_future()
 
@@ -106,9 +171,15 @@ async def async_get_network_map(
             return
         response.set_result(payload)
 
-    unsubscribe = await mqtt.async_subscribe(hass, _RESPONSE_TOPIC, _on_message)
+    unsubscribe = await mqtt.async_subscribe(
+        hass, f"{base_topic}/bridge/response/networkmap", _on_message
+    )
     try:
-        await mqtt.async_publish(hass, _REQUEST_TOPIC, json.dumps({"type": "raw"}))
+        await mqtt.async_publish(
+            hass,
+            f"{base_topic}/bridge/request/networkmap",
+            json.dumps({"type": "raw"}),
+        )
         payload = await asyncio.wait_for(response, timeout=timeout)
     finally:
         unsubscribe()
@@ -117,35 +188,8 @@ async def async_get_network_map(
         raise RuntimeError(
             f"Zigbee2MQTT networkmap request failed: {payload.get('error', payload.get('status'))}"
         )
-
     value = payload["data"]["value"]
-    nodes = value.get("nodes", [])
-    links = value.get("links", [])
-
-    ieee_to_device_id = _build_ieee_to_device_id_map(hass)
-
-    out_nodes = [
-        {
-            "ieee": node["ieeeAddr"],
-            "friendly_name": node.get("friendlyName", node["ieeeAddr"]),
-            "device_id": ieee_to_device_id.get(node["ieeeAddr"]),
-            "type": node.get("type"),
-        }
-        for node in nodes
-    ]
-
-    out_links = [
-        {
-            **link,
-            "source_device_id": ieee_to_device_id.get(link["source_ieee"]),
-            "target_device_id": ieee_to_device_id.get(link["target_ieee"]),
-        }
-        for link in _merge_links(links)
-    ]
-
-    cache.mesh = {"nodes": out_nodes, "links": out_links}
-    cache.fetched_at = time.time()
-    return {**cache.mesh, "fetched_at": cache.fetched_at}
+    return value.get("nodes", []), value.get("links", [])
 
 
 def _uses_zha(hass: HomeAssistant) -> bool:

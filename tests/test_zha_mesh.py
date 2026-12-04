@@ -227,5 +227,36 @@ class ZhaMeshTest(unittest.TestCase):
         self.assertEqual(ef["lqi_readings"], [49])
 
 
+
+class ZigbeeBaseTopicsTest(unittest.TestCase):
+    """#82: several Zigbee2MQTT instances scanned and merged."""
+
+    def test_topics_are_cleaned(self) -> None:
+        zigbee_mesh, _ = _setup()
+        clean = zigbee_mesh._clean_base_topics
+        self.assertEqual(clean(None), ["zigbee2mqtt"])
+        self.assertEqual(clean([" a/ ", "a", "", "b"]), ["a", "b"])
+
+    def test_instances_merge_and_one_failure_is_tolerated(self) -> None:
+        zigbee_mesh, _ = _setup()
+        settings = {"zigbee_timeout_seconds": 30, "zigbee_base_topics": ["z1", "z2", "z3"]}
+        zigbee_mesh.async_get_settings = mock.AsyncMock(return_value=settings)
+        zigbee_mesh._uses_zha = lambda hass: False
+        zigbee_mesh._build_ieee_to_device_id_map = lambda hass: {"a": "dev-a"}
+        zigbee_mesh._cache = lambda hass: zigbee_mesh._ZigbeeMeshCache()
+
+        async def fetch(hass, topic, timeout):
+            if topic == "z3":
+                raise asyncio.TimeoutError()
+            ieee = {"z1": "a", "z2": "b"}[topic]
+            return [{"ieeeAddr": ieee}], []
+
+        zigbee_mesh._fetch_instance = fetch
+        mesh = asyncio.run(zigbee_mesh.async_get_network_map(None, True))
+        self.assertEqual({n["ieee"] for n in mesh["nodes"]}, {"a", "b"})
+        self.assertEqual(
+            {n["ieee"]: n["device_id"] for n in mesh["nodes"]}, {"a": "dev-a", "b": None}
+        )
+
 if __name__ == "__main__":
     unittest.main()

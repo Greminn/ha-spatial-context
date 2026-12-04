@@ -29,6 +29,7 @@ import {
   openingEndpoints,
   openSegmentMidpoints,
   pointInPolygon,
+  roomDuplicatedBy,
   pointToPolylineDistance,
   snapToAxis,
   isMouseWheel,
@@ -1294,9 +1295,10 @@ export class FloorplanCanvas extends LitElement {
               wallTolerance(this._unitsPerMeterOrNull()),
             );
         const tol = wallTolerance(this._unitsPerMeterOrNull());
-        // The same outline is already a room: select it, no duplicate.
+        // The same space is already a room (identical outline, or one drawn
+        // by hand around it): select it, no duplicate.
         const twin = region
-          ? this.rooms.find(
+          ? (this.rooms.find(
               (r) =>
                 r.points.length === region.length &&
                 region.every((p) =>
@@ -1304,7 +1306,7 @@ export class FloorplanCanvas extends LitElement {
                     (q) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= tol,
                   ),
                 ),
-            )
+            ) ?? roomDuplicatedBy(this.rooms, region, image.x, image.y))
           : null;
         if (twin) {
           this.dispatchEvent(
@@ -1952,6 +1954,16 @@ export class FloorplanCanvas extends LitElement {
     `;
   }
 
+  /** Stubs that end at one point (several devices on another floor, or a
+   * projected edge) overlap, so draw the weakest first: the strongest then
+   * sits on top and a weak link can no longer hide strong ones (#81). */
+  private _stubsWeakestFirst(): ResolvedMeshStub[] {
+    const rank = { unknown: 0, weak: 1, medium: 2, strong: 3 } as const;
+    return [...this.meshStubs].sort(
+      (a, b) => rank[a.quality] - rank[b.quality],
+    );
+  }
+
   /** A cross-floor link's other end, rendered as a dashed line to a small
    * floor-icon marker (real position for an aligned building, a projected
    * edge point in the true bearing otherwise — see panel.ts's
@@ -2554,7 +2566,7 @@ export class FloorplanCanvas extends LitElement {
           ${this.walls.map((wall) => this._renderWall(wall))}
           ${this.openings.map((opening) => this._renderOpening(opening))}
           ${this.meshLinks.map((link) => this._renderMeshLink(link))}
-          ${this.meshStubs.map((stub) => this._renderMeshStubLine(stub))}
+          ${this._stubsWeakestFirst().map((stub) => this._renderMeshStubLine(stub))}
           ${this._renderMeshStubMarkers()}
           ${this._renderRoomMoveGuides()} ${this._renderMarquee()}
           ${this.mode === "trace" || this.mode === "wall" ? this._renderPendingTrace() : nothing}

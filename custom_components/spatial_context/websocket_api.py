@@ -385,6 +385,9 @@ _SETTINGS_SCHEMA = {
     vol.Optional("thread_border_router_device_id", default=None): vol.Any(
         None, str
     ),
+    vol.Optional("zigbee_base_topics", default=lambda: ["zigbee2mqtt"]): vol.All(
+        [vol.All(str, vol.Length(min=1, max=128))], vol.Length(min=1, max=8)
+    ),
     vol.Optional("auto_save", default=True): bool,
     vol.Optional("debug_logging", default=False): bool,
     vol.Optional("llm_api_enabled", default=False): bool,

@@ -109,6 +109,7 @@ class OlderSavesTest(unittest.TestCase):
         settings = run(storage.async_get_settings(hass))
         self.assertEqual(settings["unit_system"], "imperial")
         self.assertEqual(settings["zigbee_timeout_seconds"], 180)
+        self.assertEqual(settings["zigbee_base_topics"], ["zigbee2mqtt"])
         self.assertTrue(settings["auto_save"])
         self.assertFalse(settings["llm_api_enabled"])
         self.assertFalse(settings["camera_background_enabled"])

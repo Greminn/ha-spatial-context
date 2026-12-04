@@ -315,3 +315,34 @@ export function isMouseWheel(e: WheelEvent): boolean {
     e.deltaX === 0 && !!notch && Math.abs(notch) >= 120 && notch % 120 === 0
   );
 }
+
+function ringArea(points: [number, number][]): number {
+  let sum = 0;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    sum += (points[j]![0] + points[i]![0]) * (points[j]![1] - points[i]![1]);
+  }
+  return Math.abs(sum) / 2;
+}
+
+/** An existing room that a traced region would only duplicate (#46): the
+ * click lies inside it and its area is close to the region's, so it was
+ * drawn by hand around the same space. Topmost match wins. */
+export function roomDuplicatedBy(
+  rooms: Room[],
+  region: [number, number][],
+  x: number,
+  y: number,
+): Room | null {
+  const regionArea = ringArea(region);
+  if (regionArea <= 0) return null;
+  for (let i = rooms.length - 1; i >= 0; i--) {
+    const room = rooms[i]!;
+    if (room.points.length < 3 || !pointInPolygon(x, y, room.points)) continue;
+    const area = ringArea(room.points);
+    if (area <= 0) continue;
+    if (Math.min(area, regionArea) / Math.max(area, regionArea) >= 0.7) {
+      return room;
+    }
+  }
+  return null;
+}

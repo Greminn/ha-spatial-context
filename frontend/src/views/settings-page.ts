@@ -381,6 +381,25 @@ export class SettingsPage extends LitElement {
           localize("settings.coordinatorHint"),
         )}
         ${this._row(
+          localize("settings.baseTopics"),
+          html`<input
+            type="text"
+            aria-label=${localize("settings.baseTopicsAria")}
+            .value=${(s.zigbee_base_topics ?? ["zigbee2mqtt"]).join(", ")}
+            @change=${(e: Event) => {
+              const topics = (e.target as HTMLInputElement).value
+                .split(",")
+                .map((t) => t.trim().replace(/^\/+|\/+$/g, ""))
+                .filter((t, i, all) => t && all.indexOf(t) === i)
+                .slice(0, 8);
+              this._change({
+                zigbee_base_topics: topics.length ? topics : ["zigbee2mqtt"],
+              });
+            }}
+          />`,
+          localize("settings.baseTopicsHint"),
+        )}
+        ${this._row(
           localize("settings.scanTimeout"),
           html`<span class="number"
             ><input

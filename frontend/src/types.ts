@@ -83,6 +83,8 @@ export interface Settings {
   /** Zigbee `raw` networkmap timeout, seconds (see zigbee_mesh.py) —
    * user-configurable since only the user knows their own mesh size. */
   zigbee_timeout_seconds: number;
+  /** Zigbee2MQTT base topics to scan, one per instance (#82). */
+  zigbee_base_topics?: string[];
   /** Floor tab display order (#30) — display only, `level` is untouched. */
   floor_order: FloorOrder;
   /** HA device to draw the Zigbee coordinator at, when the radio is its

@@ -5,6 +5,7 @@ import {
   pointInPolygon,
   rayBoxExit,
   reassignPinRooms,
+  roomDuplicatedBy,
 } from "./geometry";
 import type { Pin, Room } from "../types";
 
@@ -107,5 +108,27 @@ describe("findTopRoomAt", () => {
   it("picks the only room at a point, or none", () => {
     expect(findTopRoomAt(10, 10, [big, small])?.id).toBe("big");
     expect(findTopRoomAt(500, 500, [big, small])).toBeNull();
+  });
+});
+
+describe("roomDuplicatedBy", () => {
+  const hand = room("hand", [
+    [0.5, 0.4],
+    [10.3, 0],
+    [9.8, 10.2],
+    [0, 9.7],
+  ]);
+  it("finds a hand-traced room around the same space", () => {
+    expect(roomDuplicatedBy([hand], square, 5, 5)?.id).toBe("hand");
+  });
+  it("ignores a much smaller or distant room", () => {
+    const small = room("s", [
+      [1, 1],
+      [3, 1],
+      [3, 3],
+      [1, 3],
+    ]);
+    expect(roomDuplicatedBy([small], square, 2, 2)).toBeNull();
+    expect(roomDuplicatedBy([hand], square, 50, 50)).toBeNull();
   });
 });
