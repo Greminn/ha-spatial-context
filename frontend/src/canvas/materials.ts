@@ -38,6 +38,13 @@ export const WALL_MATERIALS: WallMaterial[] = [
     defaultThicknessCm: 11,
   },
   {
+    id: "solid_brick",
+    label: "Solid fired brick (plastered)",
+    color: "#3e2723",
+    attenuationDbPerCm: 0.55,
+    defaultThicknessCm: 45,
+  },
+  {
     id: "concrete_block",
     label: "Concrete / block",
     color: "#000000",

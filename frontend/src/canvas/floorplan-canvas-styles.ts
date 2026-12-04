@@ -148,6 +148,8 @@ export const floorplanCanvasStyles = css`
   .wall-line {
     fill: none;
     cursor: pointer;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
   }
   .wall-line.selected {
     stroke: var(--sc-danger) !important;

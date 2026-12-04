@@ -38,6 +38,11 @@ _WALL_MATERIALS = {
         "attenuation_db_per_cm": 0.55,
         "default_thickness_cm": 11,
     },
+    "solid_brick": {
+        "label": "Solid fired brick (plastered)",
+        "attenuation_db_per_cm": 0.55,
+        "default_thickness_cm": 45,
+    },
     "concrete_block": {
         "label": "Concrete / block",
         "attenuation_db_per_cm": 0.6,
