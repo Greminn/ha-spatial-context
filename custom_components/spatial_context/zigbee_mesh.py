@@ -107,7 +107,7 @@ async def async_get_network_map(
     for topic, result in zip(topics, results):
         if isinstance(result, BaseException):
             _LOGGER.warning(
-                "Zigbee2MQTT scan of %r failed: %s", topic, result or type(result)
+                "Zigbee2MQTT scan of %r failed: %r", topic, result
             )
 
     ieee_to_device_id = _build_ieee_to_device_id_map(hass)
