@@ -1,6 +1,6 @@
 {
   "name": "spatial-context-panel",
-  "version": "1.0.1-beta.5",
+  "version": "1.0.1-beta.6",
   "description": "Sidebar panel frontend for the Spatial Context Home Assistant integration",
   "author": "Greminn",
   "license": "MIT",
