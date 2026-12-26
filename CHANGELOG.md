@@ -2,7 +2,7 @@
 
 Notes for each release are also on the [releases page](https://github.com/Greminn/ha-spatial-context/releases). This file starts at 1.0.0 and summarises the beta releases before it.
 
-## Unreleased
+## 1.1.0
 
 ### Added
 - Devices can be hidden from the **Place device** list with the eye button on a row, and brought back from the new **Hidden devices** filter (#43).
