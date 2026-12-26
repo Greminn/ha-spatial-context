@@ -10,7 +10,7 @@ The network button in the header opens the layers. A layer stays on after the me
 
 ![Zigbee mesh layer on the Top Floor, with a device selected and its links listed in the card, and the key along the bottom](/screenshots/screenshot-mesh-picker-v3.jpeg)
 
-Selecting a device lists its links in its info card, strongest first. Selecting a line shows that link's details. Each layer has its own requirements. See [Requirements by Feature](/guide/install#requirements-by-feature).
+Selecting a device lists its links in its info card, strongest first. Links to devices that are not on any floor are listed too, marked **not placed on the plan**. Selecting a line shows that link's details. Each layer has its own requirements. See [Requirements by Feature](/guide/install#requirements-by-feature).
 
 ## Reading the Lines
 
@@ -31,7 +31,7 @@ Selecting a device lists its links in its info card, strongest first. Selecting 
 
 ## Zigbee Mesh
 
-The Zigbee layer uses Zigbee2MQTT's network scan or ZHA's topology. ZHA support is newer and has had less testing on real networks, so please report what it shows. A scan takes one to two minutes, so the last result is cached. The layer shows the cached scan, and **Refresh Mesh** runs a new one. **Load Mesh** appears when there is no cached scan yet. The cache is held in memory, so it is empty again after Home Assistant restarts, until the next **Load Mesh** or **Refresh Mesh**.
+The Zigbee layer uses Zigbee2MQTT's network scan or ZHA's topology. ZHA support is newer and has had less testing on real networks, so please report what it shows. A scan takes one to two minutes, so the last result is cached. The layer shows the cached scan, and **Refresh Mesh** runs a new one. **Load Mesh** appears when there is no cached scan yet. The cache is held in memory, so it is empty again after Home Assistant restarts, until the next **Load Mesh** or **Refresh Mesh**. Picking **Zigbee Mesh** shows the cached scan, or starts one if there is none.
 
 By default the layer draws:
 
@@ -43,17 +43,21 @@ By default the layer draws:
 
 Zigbee2MQTT and ZHA list some neighbours with a stale reading of 0 or 1. Those are ignored, so a link is graded on its real reading, and shows grey if it has none.
 
+With several Zigbee2MQTT instances, list each base topic in [Settings](/guide/settings). They are scanned at the same time and drawn as one mesh. If one fails, the others still load.
+
+A warning triangle marks a link that reads much weaker than the walls between its two devices predict. Hover over it, or select the link, to see the expected and measured signal. The floor needs its scale set, and the **Flag Weak Links** [setting](/guide/settings) chooses how large the gap must be.
+
 LQI differs between chipsets. Some Hue bulbs report close to 255 for every link, and TI coordinators read low. Each device's readings are corrected for its own scale, worked out from how it and its neighbours rate the same links, and a link is graded on its weaker side. The link details show the corrected and the raw values, and the key at the bottom of the canvas uses the corrected ones, so its ends can differ from the raw numbers in Zigbee2MQTT.
 
 An overnight [automation](/advanced/automations#refresh-the-zigbee-mesh) keeps the cache current.
 
 ## Wi-Fi Network
 
-Links each client to its access point, with signal strength where available. Supported sources are UniFi Network (including clients whose tracker entity is disabled), TP-Link Omada and the custom TP-Link Deco integration.
+Links each client to its access point, with signal strength where available. Supported sources are UniFi Network (including clients whose tracker entity is disabled), TP-Link Omada and the custom TP-Link Deco integration. Signal strength from OpenWrt is also read, where the router has a sensor for each client that carries the client's MAC address.
 
 ## Matter Network
 
-Shows the Matter network topology from Home Assistant. It updates live. The **Border Router** setting names the device placed for the Thread border router so that its links are drawn. See [Settings](/guide/settings).
+Shows the Matter network topology from Home Assistant. It updates live. The **Border Router** setting names the device placed for the Thread border router so that its links are drawn. The device has to be placed on the plan first. See [Settings](/guide/settings).
 
 ## Bluetooth
 
@@ -61,4 +65,4 @@ Links each Bluetooth LE device registered in Home Assistant to the scanner or ES
 
 ## Links Across Floors and Outdoors
 
-A link to a device on another floor is a dashed line toward that device's real position, ending in a marker that jumps to that floor. Separate buildings use their Property tab placements for direction. Links to outdoor devices work the same way and are labelled **Outside**.
+A link to a device on another floor is a dashed line toward that device's real position, ending in a marker that jumps to that floor. Separate buildings use their Property tab placements for direction. Links to outdoor devices work the same way and are labelled **Outside**. Where several links end at the same point, the strongest is drawn on top.

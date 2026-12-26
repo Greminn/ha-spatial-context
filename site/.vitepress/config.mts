@@ -40,6 +40,7 @@ export default defineConfig({
       { text: "Support", items: [
         { text: "Reporting a Problem", link: "/advanced/reporting-a-problem" },
         { text: "Suggesting a Feature", link: "/advanced/suggesting-a-feature" },
+        { text: "Changelog", link: "/advanced/changelog" },
         { text: "Buy Me an Espresso", link: "https://buymeacoffee.com/greminn" },
       ] },
     ],

@@ -39,7 +39,7 @@ The map position is saved with the layout and its moves can be undone.
 ## Placing Buildings
 
 1. Choose a building from the **Place Building** dropdown in the controls row.
-2. Click the photo or map to drop it.
+2. Click the photo or map to drop it, or drag from one corner to size it. A dragged outline keeps the building's proportions.
 
 Each placed building shows its traced rooms and walls as a faint outline inside its rectangle. When the property has a scale, a new building is sized from its traced footprint and the floor's calibration. Otherwise it is given a default size.
 

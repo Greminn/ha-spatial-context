@@ -12,6 +12,7 @@ The loss is the material's rate per centimetre multiplied by the thickness. It a
 |---|---|---|
 | Timber Framed (Drywall) | 0.3 | 10 cm |
 | Brick Veneer | 0.55 | 11 cm |
+| Solid Fired Brick (Plastered) | 0.55 | 45 cm |
 | Concrete / Block | 0.6 | 20 cm |
 | Aerated / Foam Concrete Block (Plastered) | 0.37 | 13 cm |
 | Ceramic / Poroton Block | 0.42 | 25 cm |

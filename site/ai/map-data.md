@@ -54,6 +54,8 @@ Trimmed, it looks like this:
 
 Metric values (`x_m`, `y_m`, `points_m`, `width_m`) are in metres once the floor is calibrated, and empty (`null` in the JSON) until then. Each device also carries its raw `x` and `y`.
 
+A device placed in bulk and not yet confirmed has `"approximate": true`. A device whose room has been deleted is listed under a room named **Unassigned**.
+
 ## Signal Loss
 
 `attenuation_db` is the wall's [material rate](/guide/wall-materials) multiplied by its thickness.

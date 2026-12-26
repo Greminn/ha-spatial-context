@@ -8,19 +8,7 @@ This walkthrough builds one floor: a background image, a scale, rooms, walls and
 
 ![A floor with nothing on it yet: the tools along the top, and Not calibrated at the bottom left](/screenshots/walkthrough-1-empty-floor-v3.jpeg)
 
-Prepare an image of the floor plan as a PNG, JPEG or GIF. Crop it close to the plan and keep it straight on, so the walls run square to the edges. If the plan is a PDF, save it as an image first:
-
-- **Mac:** open the PDF in Preview, then select **File → Export** and set the format to PNG or JPEG.
-- **Windows:** open the PDF, capture the page with the Snipping Tool and save it as a PNG.
-- **Any computer:** use a free online PDF to PNG converter, or take a clear screenshot or photo of the plan.
-
-::: details Command line
-`pdftoppm` is part of [Poppler](https://poppler.freedesktop.org/). Install it with `brew install poppler` on a Mac, or `sudo apt install poppler-utils` on Debian and Ubuntu. It converts each page of a PDF to a PNG at 150 dpi:
-
-```sh
-pdftoppm -png -r 150 your-floor-plan.pdf your-floor-plan
-```
-:::
+Prepare the floor plan as a PNG, JPEG, GIF, SVG or PDF file. Only the first page of a PDF is used. Crop it close to the plan and keep it straight on, so the walls run square to the edges. A sideways scan can be turned with **Rotation** in the **Background** menu.
 
 ## 1. Add the Background
 
@@ -45,7 +33,7 @@ Set the scale before anything else. Positions, distances and wall lengths are on
 
 ## 3. Trace Rooms and Walls
 
-1. Select **Trace Room**, click each corner, then click near the start to close the outline.
+1. Select **Trace Room**, click each corner, then click near the start to close the outline. Once walls enclose a space, one click inside it traces the room.
 
 ![Tracing a room: the hint "Click near the start to close the room", the Snap menu and Cancel in the controls row, and the corners placed so far](/screenshots/tracing-room-v3.jpeg)
 
