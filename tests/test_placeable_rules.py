@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
 
 import stubs
 
@@ -57,6 +58,15 @@ class EntityDomainIsPlaceableTest(unittest.TestCase):
         self.assertFalse(
             rules.entity_domain_is_placeable("button", "homeassistant_yellow", DOMAINS)
         )
+
+
+class DeviceEntryTypeTest(unittest.TestCase):
+    def test_a_device_gives_its_entry_type(self) -> None:
+        self.assertEqual(rules.device_entry_type(SimpleNamespace(entry_type="service")), "service")
+
+    def test_a_child_device_is_never_asked_for_it(self) -> None:
+        # No entry_type attribute, so reading it would raise here.
+        self.assertIsNone(rules.device_entry_type(SimpleNamespace(parent_device_id="p1")))
 
 
 if __name__ == "__main__":

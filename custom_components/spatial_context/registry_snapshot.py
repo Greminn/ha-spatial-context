@@ -19,7 +19,11 @@ from homeassistant.helpers import (
 )
 from homeassistant.loader import async_get_integration
 
-from .placeable_rules import device_is_placeable, entity_domain_is_placeable
+from .placeable_rules import (
+    device_entry_type,
+    device_is_placeable,
+    entity_domain_is_placeable,
+)
 from .zha_mesh import coordinator_device_ids
 from .storage import (
     PROPERTY_LOCATION_ID,
@@ -350,7 +354,7 @@ async def async_list_placeable_entities(hass: HomeAssistant) -> list[dict[str, A
 
         device = device_registry.async_get(entry.device_id)
         if device is None or not device_is_placeable(
-            device.entry_type, device.identifiers
+            device_entry_type(device), device.identifiers
         ):
             continue
 
@@ -379,7 +383,7 @@ async def async_list_placeable_entities(hass: HomeAssistant) -> list[dict[str, A
     }:
         device = device_registry.async_get(device_id)
         if device is None or not device_is_placeable(
-            device.entry_type, device.identifiers
+            device_entry_type(device), device.identifiers
         ):
             continue
         integration_domain = device_integration_domains.get(device_id)

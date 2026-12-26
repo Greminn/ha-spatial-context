@@ -38,6 +38,7 @@ Notes for each release are also on the [releases page](https://github.com/Gremin
 - The Zigbee coordinator choice now reads "Default (coordinator / bridge)", which fits ZHA homes too (#80).
 
 ### Fixed
+- Tracing a wall or room up to an existing wall keeps the straight-line guide, and the point lands where the guide meets the wall.
 - Where two rooms overlap, clicking selects the room drawn on top, so the top room can be selected and deleted without removing the one under it.
 - A Zigbee2MQTT home no longer logs Home Assistant "blocking call" warnings about ZHA when the map is read.
 - Going back to a group of devices after scrolling a long link list on a device's card no longer shows a blank card.
@@ -55,7 +56,8 @@ Notes for each release are also on the [releases page](https://github.com/Gremin
 - A Zigbee device that has moved to a different parent is no longer drawn as still linked to the old one, for ZHA and Zigbee2MQTT (#69, thanks cb2206).
 - **Trace room** inside a room you had drawn by hand around the same space selects that room instead of adding a duplicate (#46).
 - Links from one device to several devices on another floor no longer let a weak link hide the strong ones: the strongest is drawn on top (#81).
-- German: the settings text uses "Sie" throughout (#80).
+- No more Home Assistant deprecation warning about child devices when the device list loads.
+- German: the panel addresses you as "du" throughout (#80).
 
 ## 1.0.0
 

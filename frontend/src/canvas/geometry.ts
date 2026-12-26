@@ -250,6 +250,45 @@ export function snapToAxis(
   return dx <= dy ? [ax, cy] : [cx, ay];
 }
 
+/** Where a horizontal or vertical guide line crosses `points`, nearest to
+ * (x,y) and no further from it than `maxDist`. `guide` holds the locked
+ * coordinate(s): `x` for a vertical line, `y` for a horizontal one. A ring
+ * has to be passed with its first point repeated at the end. Null when
+ * neither line crosses the path that close. */
+export function guideCrossing(
+  points: [number, number][],
+  guide: { x: number | null; y: number | null },
+  x: number,
+  y: number,
+  maxDist: number,
+): [number, number] | null {
+  let best: [number, number] | null = null;
+  let bestDist = maxDist;
+  for (const axis of [0, 1] as const) {
+    const locked = axis === 0 ? guide.x : guide.y;
+    if (locked === null) continue;
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = points[i]!;
+      const b = points[i + 1]!;
+      const span = b[axis] - a[axis];
+      // A segment running along the guide never crosses it.
+      if (Math.abs(span) < 1e-9) continue;
+      const t = (locked - a[axis]) / span;
+      if (t < 0 || t > 1) continue;
+      const other = axis === 0 ? 1 : 0;
+      const along = a[other] + t * (b[other] - a[other]);
+      const point: [number, number] =
+        axis === 0 ? [locked, along] : [along, locked];
+      const dist = distance(x, y, point[0], point[1]);
+      if (dist <= bestDist) {
+        best = point;
+        bestDist = dist;
+      }
+    }
+  }
+  return best;
+}
+
 /** Unit direction vector of one segment of a polyline. */
 export function segmentDirection(
   points: [number, number][],

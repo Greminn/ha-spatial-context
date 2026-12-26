@@ -29,6 +29,17 @@ _HARDWARE_INTEGRATIONS = frozenset(
 )
 
 
+def device_entry_type(device: object) -> object | None:
+    """The device's entry type, or None for a child device.
+
+    Child devices have no `entry_type`, and Home Assistant logs a deprecation
+    warning when a custom integration reads it from one.
+    """
+    if getattr(device, "parent_device_id", None) is not None:
+        return None
+    return device.entry_type
+
+
 def device_is_placeable(
     entry_type: object | None, identifiers: Iterable[tuple[str, ...]]
 ) -> bool:

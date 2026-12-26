@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Spatial Context",
-        "description": "Zeichnen Sie den Grundriss jeder Etage und platzieren Sie Ihre Geräte darauf, damit einem KI-Assistenten echter physischer Kontext zu Ihrem Zuhause zur Verfügung steht."
+        "description": "Zeichne den Grundriss jeder Etage und platziere deine Geräte darauf, damit einem KI-Assistenten echter physischer Kontext zu deinem Zuhause zur Verfügung steht."
       }
     },
     "abort": {

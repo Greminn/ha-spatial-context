@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   findRoomForPoint,
   findTopRoomAt,
+  guideCrossing,
   pointInPolygon,
   rayBoxExit,
   reassignPinRooms,
@@ -130,5 +131,34 @@ describe("roomDuplicatedBy", () => {
     ]);
     expect(roomDuplicatedBy([small], square, 2, 2)).toBeNull();
     expect(roomDuplicatedBy([hand], square, 50, 50)).toBeNull();
+  });
+});
+
+describe("guideCrossing", () => {
+  const wall: [number, number][] = [
+    [100, 0],
+    [100, 200],
+  ];
+
+  it("lands where a horizontal guide meets the wall, not level with the cursor", () => {
+    expect(guideCrossing(wall, { x: null, y: 50 }, 97, 54, 20)).toEqual([
+      100, 50,
+    ]);
+  });
+
+  it("lands where a vertical guide meets a sloping wall", () => {
+    const slope: [number, number][] = [
+      [0, 0],
+      [100, 100],
+    ];
+    expect(guideCrossing(slope, { x: 40, y: null }, 42, 41, 20)).toEqual([
+      40, 40,
+    ]);
+  });
+
+  it("gives nothing with no guide, a parallel wall or a far crossing", () => {
+    expect(guideCrossing(wall, { x: null, y: null }, 98, 50, 20)).toBeNull();
+    expect(guideCrossing(wall, { x: 98, y: null }, 98, 50, 20)).toBeNull();
+    expect(guideCrossing(wall, { x: null, y: 50 }, 30, 50, 20)).toBeNull();
   });
 });

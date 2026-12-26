@@ -24,6 +24,7 @@ import {
   distance,
   edgeMidpoints,
   findTopRoomAt,
+  guideCrossing,
   nearestPointOnClosedPolygon,
   nearestPointOnPolyline,
   openingEndpoints,
@@ -685,7 +686,12 @@ export class FloorplanCanvas extends LitElement {
       // lands on the room edge, however far you zoom in (#36).
       const snapWalls = this.snapMode === "all" || this.mode === "wall";
       const snapRooms = this.snapMode === "all" || this.mode === "trace";
-      let best: { point: [number, number]; dist: number } | null = null;
+      let best: {
+        point: [number, number];
+        dist: number;
+        path: [number, number][];
+        reach: number;
+      } | null = null;
       for (const wall of snapWalls ? this.walls : []) {
         const halfThickness =
           parseFloat(this._wallStrokeWidth(wall, wallMaterial(wall.material))) /
@@ -695,20 +701,42 @@ export class FloorplanCanvas extends LitElement {
         if (d > wallHitR) continue;
         const point = nearestPointOnPolyline(wall.points, x, y).point;
         const dist = distance(x, y, point[0], point[1]);
-        if (!best || dist < best.dist) best = { point, dist };
+        if (!best || dist < best.dist)
+          best = { point, dist, path: wall.points, reach: wallHitR };
       }
       const room = snapRooms ? findRoomAt(this.rooms, x, y, hitR) : null;
       if (room) {
         const point = nearestPointOnClosedPolygon(room.points, x, y).point;
         const dist = distance(x, y, point[0], point[1]);
-        if (!best || dist < best.dist) best = { point, dist };
+        if (!best || dist < best.dist)
+          best = {
+            point,
+            dist,
+            path: [...room.points, room.points[0]!],
+            reach: hitR,
+          };
       }
       if (best) {
+        // Keep the straight-line guide while attaching: land where it
+        // crosses the wall or edge, not on the point nearest the cursor.
+        const guide = this._snappedTracePoint(existingTracePoints, x, y, false);
+        const lock = {
+          x: guide.lockedX ? guide.point[0] : null,
+          y: guide.lockedY ? guide.point[1] : null,
+        };
+        const crossing = guideCrossing(
+          best.path,
+          lock,
+          x,
+          y,
+          best.reach + this._pxToUnits(SNAP_THRESHOLD_PX),
+        );
+        const point = crossing ?? best.point;
         return {
-          point: best.point,
+          point,
           kind: "geometry",
-          lockedX: false,
-          lockedY: false,
+          lockedX: crossing !== null && point[0] === lock.x,
+          lockedY: crossing !== null && point[1] === lock.y,
         };
       }
     }
